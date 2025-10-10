@@ -35,6 +35,7 @@ try {
 } catch (PDOException $e) {
     error_log("Dashboard statistics error: " . $e->getMessage());
     $total_cars = $total_users = $total_bookings = $total_revenue = 0;
+    $revenue_growth = 0;
     $recent_bookings = [];
 }
 ?>
