@@ -19,11 +19,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
         // Loop through all posted data
         foreach ($_POST as $key => $value) {
-            // Check if the setting exists
-            if (array_key_exists($key, $settings)) {
-                $stmt = $pdo->prepare("UPDATE settings SET setting_value = ? WHERE setting_key = ?");
-                $stmt->execute([$value, $key]);
-            }
+            // Prepare a statement to either insert a new setting or update an existing one.
+            // This is more robust than checking if the key exists first, and prevents new settings from being ignored.
+            $stmt = $pdo->prepare("INSERT INTO settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = ?");
+            $stmt->execute([$key, $value, $value]);
         }
 
         // Handle file upload for the logo
@@ -93,6 +92,14 @@ echo $message;
                 <div class="mb-3">
                     <label for="stripe_secret_key" class="form-label">Stripe Secret Key</label>
                     <input type="text" class="form-control" id="stripe_secret_key" name="stripe_secret_key" value="<?php echo htmlspecialchars($settings['stripe_secret_key'] ?? ''); ?>">
+                </div>
+                <div class="mb-3">
+                    <label for="paymongo_public_key" class="form-label">Paymongo Public Key</label>
+                    <input type="text" class="form-control" id="paymongo_public_key" name="paymongo_public_key" value="<?php echo htmlspecialchars($settings['paymongo_public_key'] ?? ''); ?>">
+                </div>
+                <div class="mb-3">
+                    <label for="paymongo_secret_key" class="form-label">Paymongo Secret Key</label>
+                    <input type="text" class="form-control" id="paymongo_secret_key" name="paymongo_secret_key" value="<?php echo htmlspecialchars($settings['paymongo_secret_key'] ?? ''); ?>">
                 </div>
             </fieldset>
 
