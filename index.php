@@ -82,10 +82,10 @@ $total_revenue = $total_revenue ? $total_revenue : 0; // Handle case where there
             <div class="card-body">
                  <div class="d-flex justify-content-between">
                     <div>
-                        <i class="fas fa-dollar-sign fa-3x"></i>
+                    <i class="fas fa-money-bill-wave fa-3x"></i>
                     </div>
                     <div>
-                        <div class="fs-1 fw-bold">$<?php echo number_format($total_revenue, 2); ?></div>
+                    <div class="fs-1 fw-bold">₱<?php echo number_format($total_revenue, 2); ?></div>
                         <div>Total Revenue</div>
                     </div>
                 </div>

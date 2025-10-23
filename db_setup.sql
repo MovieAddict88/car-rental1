@@ -34,6 +34,7 @@ CREATE TABLE `bookings` (
   `start_date` date NOT NULL,
   `end_date` date NOT NULL,
   `total_price` decimal(10,2) NOT NULL,
+  `with_driver` tinyint(1) NOT NULL DEFAULT 0,
   `status` enum('Pending','Confirmed','Cancelled','Completed') NOT NULL DEFAULT 'Pending',
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -50,6 +51,7 @@ CREATE TABLE `cars` (
   `model` varchar(50) NOT NULL,
   `type` varchar(50) NOT NULL,
   `price_per_day` decimal(10,2) NOT NULL,
+  `driver_option` varchar(255) NOT NULL DEFAULT 'Both',
   `image` varchar(255) NOT NULL,
   `availability` tinyint(1) NOT NULL DEFAULT 1,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
