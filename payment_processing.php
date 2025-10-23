@@ -25,8 +25,8 @@ if (!$booking || $booking['status'] !== 'Pending') {
 $stmt_settings = $pdo->query("SELECT setting_value FROM settings WHERE setting_key = 'paymongo_secret_key'");
 $paymongo_secret_key = $stmt_settings->fetchColumn();
 
-if ($payment_method === 'Paymongo' && isset($_GET['source_id'])) {
-    $source_id = $_GET['source_id'];
+if ($payment_method === 'Paymongo' && isset($_GET['source'])) {
+    $source_id = $_GET['source'];
 
     $client = new \Paymongo\PaymongoClient($paymongo_secret_key);
     $payment = $client->payments->create([
