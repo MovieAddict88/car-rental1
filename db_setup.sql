@@ -53,6 +53,7 @@ CREATE TABLE `cars` (
   `price_per_day` decimal(10,2) NOT NULL,
   `driver_option` varchar(255) NOT NULL DEFAULT 'Both',
   `image` varchar(255) NOT NULL,
+  `description` text NOT NULL,
   `availability` tinyint(1) NOT NULL DEFAULT 1,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
