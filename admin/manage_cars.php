@@ -13,6 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $model = $_POST['model'];
     $type = $_POST['type'];
     $price_per_day = $_POST['price_per_day'];
+    $driver_option = $_POST['driver_option'];
     $availability = $_POST['availability'] ?? 0;
 
     // Handle image upload
@@ -29,15 +30,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (isset($_POST['add_car'])) {
-        $stmt = $pdo->prepare("INSERT INTO cars (brand, model, type, price_per_day, availability, image) VALUES (?, ?, ?, ?, ?, ?)");
-        if ($stmt->execute([$brand, $model, $type, $price_per_day, $availability, $image_name])) {
+        $stmt = $pdo->prepare("INSERT INTO cars (brand, model, type, price_per_day, driver_option, availability, image) VALUES (?, ?, ?, ?, ?, ?, ?)");
+        if ($stmt->execute([$brand, $model, $type, $price_per_day, $driver_option, $availability, $image_name])) {
             $message = '<div class="alert alert-success">Car added successfully.</div>';
         } else {
             $message = '<div class="alert alert-danger">Failed to add car.</div>';
         }
     } elseif (isset($_POST['edit_car']) && $car_id) {
-        $stmt = $pdo->prepare("UPDATE cars SET brand = ?, model = ?, type = ?, price_per_day = ?, availability = ?, image = ? WHERE id = ?");
-        if ($stmt->execute([$brand, $model, $type, $price_per_day, $availability, $image_name, $car_id])) {
+        $stmt = $pdo->prepare("UPDATE cars SET brand = ?, model = ?, type = ?, price_per_day = ?, driver_option = ?, availability = ?, image = ? WHERE id = ?");
+        if ($stmt->execute([$brand, $model, $type, $price_per_day, $driver_option, $availability, $image_name, $car_id])) {
             $message = '<div class="alert alert-success">Car updated successfully.</div>';
         } else {
             $message = '<div class="alert alert-danger">Failed to update car.</div>';
@@ -77,6 +78,7 @@ if ($action === 'view') {
                             <th>Brand & Model</th>
                             <th>Type</th>
                             <th>Price/Day</th>
+                            <th>Driver Option</th>
                             <th>Availability</th>
                             <th>Actions</th>
                         </tr>
@@ -87,7 +89,8 @@ if ($action === 'view') {
                             <td><img src="../assets/images/<?php echo htmlspecialchars($car['image']); ?>" alt="Car Image" width="100"></td>
                             <td><?php echo htmlspecialchars($car['brand'] . ' ' . $car['model']); ?></td>
                             <td><?php echo htmlspecialchars($car['type']); ?></td>
-                            <td>$<?php echo htmlspecialchars($car['price_per_day']); ?></td>
+                            <td>₱<?php echo htmlspecialchars($car['price_per_day']); ?></td>
+                            <td><?php echo htmlspecialchars($car['driver_option']); ?></td>
                             <td><?php echo $car['availability'] ? '<span class="badge bg-success">Available</span>' : '<span class="badge bg-danger">Rented</span>'; ?></td>
                             <td>
                                 <a href="?action=edit&id=<?php echo $car['id']; ?>" class="btn btn-primary btn-sm">Edit</a>
@@ -129,6 +132,14 @@ if ($action === 'view') {
                 <div class="mb-3">
                     <label for="price_per_day" class="form-label">Price per Day</label>
                     <input type="number" step="0.01" class="form-control" id="price_per_day" name="price_per_day" value="<?php echo htmlspecialchars($car['price_per_day'] ?? ''); ?>" required>
+                </div>
+                <div class="mb-3">
+                    <label for="driver_option" class="form-label">Driver Option</label>
+                    <select class="form-control" id="driver_option" name="driver_option" required>
+                        <option value="With Driver" <?php echo (isset($car['driver_option']) && $car['driver_option'] === 'With Driver') ? 'selected' : ''; ?>>With Driver Only</option>
+                        <option value="Without Driver" <?php echo (isset($car['driver_option']) && $car['driver_option'] === 'Without Driver') ? 'selected' : ''; ?>>Without Driver Only</option>
+                        <option value="Both" <?php echo (isset($car['driver_option']) && $car['driver_option'] === 'Both') ? 'selected' : ''; ?>>Both</option>
+                    </select>
                 </div>
                 <div class="mb-3">
                     <label for="image" class="form-label">Car Image</label>

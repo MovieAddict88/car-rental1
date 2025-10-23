@@ -2,6 +2,7 @@
 require_once('config/config.php');
 
 require_once('includes/email_functions.php');
+require_once('libraries/paymongo/vendor/autoload.php');
 
 // Redirect if not logged in or no booking ID is provided
 if (!isset($_SESSION['user_id']) || !isset($_GET['booking_id'])) {
@@ -23,6 +24,17 @@ if (!$booking) {
     header("Location: " . BASE_URL . "/user/booking_history.php");
     exit();
 }
+
+// Fetch payment gateway settings
+$stmt_settings = $pdo->query("SELECT * FROM settings WHERE setting_key LIKE '%paypal%' OR setting_key LIKE '%paymongo%'");
+$settings_array = $stmt_settings->fetchAll(PDO::FETCH_ASSOC);
+$gateway_settings = [];
+foreach ($settings_array as $setting) {
+    $gateway_settings[$setting['setting_key']] = $setting['setting_value'];
+}
+
+$paypal_client_id = $gateway_settings['paypal_client_id'] ?? '';
+$paymongo_public_key = $gateway_settings['paymongo_public_key'] ?? '';
 
 // Check if the booking is already confirmed or paid
 if ($booking['status'] !== 'Pending') {
@@ -65,6 +77,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_payment']) &&
 
 <?php include('includes/header.php'); ?>
 
+<!-- PayPal SDK -->
+<script src="https://www.paypal.com/sdk/js?client-id=<?php echo $paypal_client_id; ?>&currency=PHP"></script>
+
 <div class="row justify-content-center">
     <div class="col-md-8">
         <h2>Payment Simulation</h2>
@@ -91,10 +106,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_payment']) &&
                     - For example, with Stripe, you would use their PHP library to create a charge or confirm a PaymentIntent.
                 -->
 
-                <form method="POST">
-                    <p>This is a simulated payment gateway. No real payment will be processed.</p>
-                    <button type="submit" name="confirm_payment" class="btn btn-success w-100">Confirm Payment</button>
-                </form>
+                <div class="payment-methods">
+                    <h5>Select Payment Method</h5>
+                    <div class="list-group">
+                        <a href="#" class="list-group-item list-group-item-action" id="paypal-button-container">
+                            <!-- PayPal button will be rendered here -->
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action" data-bs-toggle="modal" data-bs-target="#paymongo-modal">
+                            Pay with Paymongo (GCash, PayMaya)
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
         <?php else: ?>
@@ -102,5 +124,86 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_payment']) &&
         <?php endif; ?>
     </div>
 </div>
+
+<!-- Paymongo Modal -->
+<div class="modal fade" id="paymongo-modal" tabindex="-1" aria-labelledby="paymongoModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="paymongoModalLabel">Pay with Paymongo</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>You will be redirected to Paymongo to complete your payment.</p>
+                <button id="paymongo-payment-button" class="btn btn-primary">Pay with Paymongo</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+paypal.Buttons({
+    createOrder: function(data, actions) {
+        return actions.order.create({
+            purchase_units: [{
+                amount: {
+                    value: '<?php echo $booking['total_price']; ?>',
+                    currency_code: 'PHP'
+                }
+            }]
+        });
+    },
+    onApprove: function(data, actions) {
+        return actions.order.capture().then(function(details) {
+            // Redirect to a processing page with transaction details
+            window.location.href = 'payment_processing.php?booking_id=<?php echo $booking_id; ?>&payment_method=PayPal&transaction_id=' + details.id;
+        });
+    }
+}).render('#paypal-button-container');
+
+document.getElementById('paymongo-payment-button').addEventListener('click', function(e) {
+    e.preventDefault();
+
+    const data = {
+        data: {
+            attributes: {
+                amount: <?php echo $booking['total_price'] * 100; ?>,
+                billing: {
+                    name: '<?php echo $booking['user_name']; ?>',
+                    email: '<?php echo $booking['user_email']; ?>'
+                },
+                type: 'gcash',
+                currency: 'PHP',
+                redirect: {
+                    success: '<?php echo BASE_URL; ?>/payment_processing.php?booking_id=<?php echo $booking_id; ?>&payment_method=Paymongo&source_id=',
+                    failed: '<?php echo BASE_URL; ?>/payment_gateway.php?booking_id=<?php echo $booking_id; ?>'
+                }
+            }
+        }
+    };
+
+    fetch('https://api.paymongo.com/v1/sources', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Basic ' + btoa('<?php echo $paymongo_public_key; ?>')
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(source => {
+        if (source.data && source.data.attributes && source.data.attributes.redirect && source.data.attributes.redirect.checkout_url) {
+            const checkout_url = source.data.attributes.redirect.checkout_url;
+            const success_url = data.data.attributes.redirect.success + source.data.id;
+
+            // A bit of a hack to pass the success url to the checkout page
+            window.location.href = checkout_url + '&success_url=' + encodeURIComponent(success_url);
+        } else {
+            console.error('Paymongo source creation failed:', source);
+        }
+    })
+    .catch(error => console.error('Error:', error));
+});
+</script>
 
 <?php include('includes/footer.php'); ?>
