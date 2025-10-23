@@ -30,6 +30,7 @@ if (!$car) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $car) {
     $start_date = $_POST['start_date'];
     $end_date = $_POST['end_date'];
+    $with_driver = isset($_POST['with_driver']) ? 1 : 0;
 
     // Basic validation
     if (empty($start_date) || empty($end_date) || $start_date >= $end_date) {
@@ -44,11 +45,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $car) {
             $message = '<div class="alert alert-danger">The end date must be after the start date.</div>';
         } else {
             $total_price = $num_days * $car['price_per_day'];
+            if ($with_driver) {
+                $total_price += 500 * $num_days; // Add 500 per day for the driver
+            }
 
             // Insert booking into the database
-            $stmt = $pdo->prepare("INSERT INTO bookings (user_id, car_id, start_date, end_date, total_price, status) VALUES (?, ?, ?, ?, ?, 'Pending')");
+            $stmt = $pdo->prepare("INSERT INTO bookings (user_id, car_id, start_date, end_date, total_price, with_driver, status) VALUES (?, ?, ?, ?, ?, ?, 'Pending')");
 
-            if ($stmt->execute([$user_id, $car_id, $start_date, $end_date, $total_price])) {
+            if ($stmt->execute([$user_id, $car_id, $start_date, $end_date, $total_price, $with_driver])) {
                 $booking_id = $pdo->lastInsertId();
                 // For simplicity, we'll redirect to a confirmation page. In a real app, this would go to payment.
                 header("Location: booking_confirmation.php?booking_id=" . $booking_id);
@@ -98,6 +102,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $car) {
                             <input type="date" class="form-control" id="end_date" name="end_date" required>
                         </div>
                     </div>
+                    <?php if ($car['driver_option'] === 'With Driver'): ?>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="with_driver" name="with_driver" value="1" checked disabled>
+                        <label class="form-check-label" for="with_driver">
+                            With Driver (+₱500 per day) - Included
+                        </label>
+                        <input type="hidden" name="with_driver" value="1" />
+                    </div>
+                    <?php elseif ($car['driver_option'] === 'Both'): ?>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="with_driver" name="with_driver" value="1">
+                        <label class="form-check-label" for="with_driver">
+                            With Driver (+₱500 per day)
+                        </label>
+                    </div>
+                    <?php endif; ?>
                     <button type="submit" class="btn btn-primary w-100">Proceed to Confirmation</button>
                 </form>
             </div>
