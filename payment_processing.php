@@ -33,9 +33,17 @@ foreach ($settings_array as $setting) {
 $paymongo_secret_key = $gateway_settings['paymongo_secret_key'] ?? '';
 $stripe_secret_key = $gateway_settings['stripe_secret_key'] ?? '';
 
-if ($payment_method === 'Paymongo' && isset($_GET['source_id'])) {
+if ($payment_method === 'GCash' || $payment_method === 'PayMaya') {
+    // For GCash/PayMaya, the transaction_id is the reference number submitted by the user
+    $transaction_id = $_POST['reference_number'] ?? 'N/A';
+    $amount = $_POST['amount_paid'] ?? 0;
+    // We can't automatically confirm the payment, so we'll mark it as 'Pending' for admin review
+    $payment_status = 'Pending';
+} elseif ($payment_method === 'Paymongo' && isset($_GET['source_id'])) {
     $source_id = $_GET['source_id'];
     // ... (Paymongo logic remains the same)
+    $amount = $booking['total_price'];
+    $payment_status = 'Completed';
 } elseif ($payment_method === 'Stripe' && isset($_GET['session_id'])) {
     \Stripe\Stripe::setApiKey($stripe_secret_key);
     $session_id = $_GET['session_id'];
@@ -50,17 +58,26 @@ if ($payment_method === 'Paymongo' && isset($_GET['source_id'])) {
     } catch (Exception $e) {
         die("Stripe Error: " . $e->getMessage());
     }
+    $amount = $booking['total_price'];
+    $payment_status = 'Completed';
+} else {
+    $amount = $booking['total_price'];
+    $payment_status = 'Completed'; // Assume success for other methods like PayPal
 }
-
-$amount = $booking['total_price'];
-$payment_status = 'Completed'; // Assume success for this example
 
 // Use a transaction for database operations
 $pdo->beginTransaction();
 try {
-    // 1. Insert payment record
-    $stmt = $pdo->prepare("INSERT INTO payments (booking_id, amount, method, transaction_id, status) VALUES (?, ?, ?, ?, ?)");
-    $stmt->execute([$booking_id, $amount, $payment_method, $transaction_id, $payment_status]);
+    if ($payment_method === 'GCash' || $payment_method === 'PayMaya') {
+        $sender_name = $_POST['sender_name'];
+        $sender_number = $_POST['sender_number'];
+        $stmt = $pdo->prepare("INSERT INTO payments (booking_id, amount, method, transaction_id, sender_name, sender_number, status) VALUES (?, ?, ?, ?, ?, ?, ?)");
+        $stmt->execute([$booking_id, $amount, $payment_method, $transaction_id, $sender_name, $sender_number, $payment_status]);
+    } else {
+        // 1. Insert payment record
+        $stmt = $pdo->prepare("INSERT INTO payments (booking_id, amount, method, transaction_id, status) VALUES (?, ?, ?, ?, ?)");
+        $stmt->execute([$booking_id, $amount, $payment_method, $transaction_id, $payment_status]);
+    }
 
     // 2. Update booking status
     $stmt = $pdo->prepare("UPDATE bookings SET status = 'Confirmed' WHERE id = ?");

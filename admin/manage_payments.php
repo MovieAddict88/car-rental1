@@ -27,7 +27,8 @@ $payments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         <th>User</th>
                         <th>Amount</th>
                         <th>Method</th>
-                        <th>Transaction ID</th>
+                        <th>Transaction/Reference ID</th>
+                        <th>Sender Details</th>
                         <th>Status</th>
                         <th>Date</th>
                     </tr>
@@ -41,6 +42,14 @@ $payments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         <td>₱<?php echo htmlspecialchars(number_format($payment['amount'], 2)); ?></td>
                         <td><?php echo htmlspecialchars($payment['method']); ?></td>
                         <td><?php echo htmlspecialchars($payment['transaction_id']); ?></td>
+                        <td>
+                            <?php if (!empty($payment['sender_name'])): ?>
+                                <strong>Name:</strong> <?php echo htmlspecialchars($payment['sender_name']); ?><br>
+                                <strong>Number:</strong> <?php echo htmlspecialchars($payment['sender_number']); ?>
+                            <?php else: ?>
+                                N/A
+                            <?php endif; ?>
+                        </td>
                         <td>
                             <span class="badge <?php
                                 switch ($payment['status']) {

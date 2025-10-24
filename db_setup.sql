@@ -83,6 +83,8 @@ CREATE TABLE `payments` (
   `amount` decimal(10,2) NOT NULL,
   `method` varchar(50) NOT NULL,
   `transaction_id` varchar(100) NOT NULL,
+  `sender_name` varchar(255) DEFAULT NULL,
+  `sender_number` varchar(50) DEFAULT NULL,
   `status` enum('Pending','Completed','Failed') NOT NULL DEFAULT 'Pending',
   `payment_date` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -107,7 +109,14 @@ INSERT INTO `settings` (`id`, `setting_key`, `setting_value`) VALUES
 (1, 'website_logo', 'logo.png'),
 (2, 'contact_email', 'contact@crms.com'),
 (3, 'paypal_client_id', 'YOUR_PAYPAL_CLIENT_ID'),
-(4, 'stripe_secret_key', 'YOUR_STRIPE_SECRET_KEY');
+(4, 'stripe_secret_key', 'YOUR_STRIPE_SECRET_KEY'),
+(5, 'paypal_enabled', '1'),
+(6, 'paymongo_enabled', '1'),
+(7, 'stripe_enabled', '1'),
+(8, 'gcash_enabled', '1'),
+(9, 'paymaya_enabled', '1'),
+(10, 'gcash_number', ''),
+(11, 'paymaya_number', '');
 
 -- --------------------------------------------------------
 

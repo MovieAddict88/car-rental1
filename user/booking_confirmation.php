@@ -31,6 +31,14 @@ $date1 = new DateTime($booking['start_date']);
 $date2 = new DateTime($booking['end_date']);
 $interval = $date1->diff($date2);
 $num_days = $interval->days;
+
+// Fetch payment gateway settings
+$stmt_settings = $pdo->query("SELECT * FROM settings WHERE setting_key LIKE '%_enabled'");
+$settings_array = $stmt_settings->fetchAll(PDO::FETCH_ASSOC);
+$gateway_settings = [];
+foreach ($settings_array as $setting) {
+    $gateway_settings[$setting['setting_key']] = $setting['setting_value'];
+}
 ?>
 
 <div class="row justify-content-center">
@@ -77,15 +85,31 @@ $num_days = $interval->days;
             </div>
             <div class="modal-body">
                 <div class="list-group">
+                    <?php if ($gateway_settings['paypal_enabled'] ?? 0): ?>
                     <a href="../payment_gateway.php?booking_id=<?php echo $booking['id']; ?>&method=paypal" class="list-group-item list-group-item-action">
                         PayPal
                     </a>
+                    <?php endif; ?>
+                    <?php if ($gateway_settings['paymongo_enabled'] ?? 0): ?>
                     <a href="../payment_gateway.php?booking_id=<?php echo $booking['id']; ?>&method=paymongo" class="list-group-item list-group-item-action">
                         Paymongo
                     </a>
+                    <?php endif; ?>
+                    <?php if ($gateway_settings['stripe_enabled'] ?? 0): ?>
                     <a href="../payment_gateway.php?booking_id=<?php echo $booking['id']; ?>&method=stripe" class="list-group-item list-group-item-action">
                         Stripe
                     </a>
+                    <?php endif; ?>
+                    <?php if ($gateway_settings['gcash_enabled'] ?? 0): ?>
+                    <a href="../gcash_paymaya_payment.php?booking_id=<?php echo $booking['id']; ?>&method=gcash" class="list-group-item list-group-item-action">
+                        GCash
+                    </a>
+                    <?php endif; ?>
+                    <?php if ($gateway_settings['paymaya_enabled'] ?? 0): ?>
+                    <a href="../gcash_paymaya_payment.php?booking_id=<?php echo $booking['id']; ?>&method=paymaya" class="list-group-item list-group-item-action">
+                        PayMaya
+                    </a>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
