@@ -34,6 +34,7 @@ CREATE TABLE `bookings` (
   `start_date` date NOT NULL,
   `end_date` date NOT NULL,
   `total_price` decimal(10,2) NOT NULL,
+  `with_driver` tinyint(1) NOT NULL DEFAULT 0,
   `status` enum('Pending','Confirmed','Cancelled','Completed') NOT NULL DEFAULT 'Pending',
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -50,7 +51,9 @@ CREATE TABLE `cars` (
   `model` varchar(50) NOT NULL,
   `type` varchar(50) NOT NULL,
   `price_per_day` decimal(10,2) NOT NULL,
+  `driver_option` varchar(255) NOT NULL DEFAULT 'Both',
   `image` varchar(255) NOT NULL,
+  `description` text NOT NULL,
   `availability` tinyint(1) NOT NULL DEFAULT 1,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -80,6 +83,8 @@ CREATE TABLE `payments` (
   `amount` decimal(10,2) NOT NULL,
   `method` varchar(50) NOT NULL,
   `transaction_id` varchar(100) NOT NULL,
+  `sender_name` varchar(255) DEFAULT NULL,
+  `sender_number` varchar(50) DEFAULT NULL,
   `status` enum('Pending','Completed','Failed') NOT NULL DEFAULT 'Pending',
   `payment_date` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -104,7 +109,14 @@ INSERT INTO `settings` (`id`, `setting_key`, `setting_value`) VALUES
 (1, 'website_logo', 'logo.png'),
 (2, 'contact_email', 'contact@crms.com'),
 (3, 'paypal_client_id', 'YOUR_PAYPAL_CLIENT_ID'),
-(4, 'stripe_secret_key', 'YOUR_STRIPE_SECRET_KEY');
+(4, 'stripe_secret_key', 'YOUR_STRIPE_SECRET_KEY'),
+(5, 'paypal_enabled', '1'),
+(6, 'paymongo_enabled', '1'),
+(7, 'stripe_enabled', '1'),
+(8, 'gcash_enabled', '1'),
+(9, 'paymaya_enabled', '1'),
+(10, 'gcash_number', ''),
+(11, 'paymaya_number', '');
 
 -- --------------------------------------------------------
 

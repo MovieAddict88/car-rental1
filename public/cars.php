@@ -13,13 +13,13 @@ $cars = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <?php if (count($cars) > 0): ?>
         <?php foreach ($cars as $car): ?>
             <div class="col-md-4 mb-4">
-                <div class="card">
+                <div class="card h-100">
                     <img src="<?php echo BASE_URL; ?>/assets/images/<?php echo htmlspecialchars($car['image']); ?>" class="card-img-top" alt="<?php echo htmlspecialchars($car['brand'] . ' ' . $car['model']); ?>">
-                    <div class="card-body">
+                    <div class="card-body d-flex flex-column">
                         <h5 class="card-title"><?php echo htmlspecialchars($car['brand'] . ' ' . $car['model']); ?></h5>
                         <p class="card-text">Type: <?php echo htmlspecialchars($car['type']); ?></p>
-                        <p class="card-text"><strong>$<?php echo htmlspecialchars($car['price_per_day']); ?> / day</strong></p>
-                        <a href="car_details.php?id=<?php echo $car['id']; ?>" class="btn btn-primary">View Details</a>
+                        <p class="card-text"><strong>₱<?php echo htmlspecialchars($car['price_per_day']); ?> / day</strong></p>
+                        <a href="car_details.php?id=<?php echo $car['id']; ?>" class="btn btn-primary mt-auto">View Details</a>
                     </div>
                 </div>
             </div>
