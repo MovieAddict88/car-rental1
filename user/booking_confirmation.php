@@ -51,15 +51,42 @@ $num_days = $interval->days;
                         <h5><strong>Car:</strong> <?php echo htmlspecialchars($booking['brand'] . ' ' . $booking['model']); ?></h5>
                         <p><strong>Rental Period:</strong> <?php echo htmlspecialchars($booking['start_date']); ?> to <?php echo htmlspecialchars($booking['end_date']); ?></p>
                         <p><strong>Duration:</strong> <?php echo $num_days; ?> day(s)</p>
-                        <p><strong>Price per day:</strong> $<?php echo htmlspecialchars($booking['price_per_day']); ?></p>
+                        <p><strong>Price per day:</strong> ₱<?php echo htmlspecialchars($booking['price_per_day']); ?></p>
                         <hr>
-                        <h4 class="text-primary"><strong>Total Amount: $<?php echo htmlspecialchars($booking['total_price']); ?></strong></h4>
+                        <h4 class="text-primary"><strong>Total Amount: ₱<?php echo htmlspecialchars($booking['total_price']); ?></strong></h4>
                     </div>
                 </div>
             </div>
             <div class="card-footer text-end">
-                <a href="../payment_gateway.php?booking_id=<?php echo $booking['id']; ?>" class="btn btn-success btn-lg">Proceed to Payment</a>
+                <button type="button" class="btn btn-success btn-lg" data-bs-toggle="modal" data-bs-target="#paymentModal">
+                    Proceed to Payment
+                </button>
                 <a href="../public/cars.php" class="btn btn-secondary">Cancel</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Payment Modal -->
+<div class="modal fade" id="paymentModal" tabindex="-1" aria-labelledby="paymentModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="paymentModalLabel">Select Payment Method</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="list-group">
+                    <a href="../payment_gateway.php?booking_id=<?php echo $booking['id']; ?>&method=paypal" class="list-group-item list-group-item-action">
+                        PayPal
+                    </a>
+                    <a href="../payment_gateway.php?booking_id=<?php echo $booking['id']; ?>&method=paymongo" class="list-group-item list-group-item-action">
+                        Paymongo
+                    </a>
+                    <a href="../payment_gateway.php?booking_id=<?php echo $booking['id']; ?>&method=stripe" class="list-group-item list-group-item-action">
+                        Stripe
+                    </a>
+                </div>
             </div>
         </div>
     </div>

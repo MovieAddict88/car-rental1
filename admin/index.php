@@ -4,7 +4,7 @@ include('includes/header.php');
 // Input validation for statistics
 try {
     // Total Cars
-    $total_cars = $pdo->query("SELECT COUNT(*) FROM cars WHERE status = 'active'")->fetchColumn();
+    $total_cars = $pdo->query("SELECT COUNT(*) FROM cars WHERE availability = 1")->fetchColumn();
 
     // Total Users (excluding admins)
     $total_users = $pdo->query("SELECT COUNT(*) FROM users WHERE role = 'user' AND status = 'active'")->fetchColumn();

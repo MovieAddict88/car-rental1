@@ -96,6 +96,7 @@ try {
                         <th>Vehicle</th>
                         <th>Rental Period</th>
                         <th>Total Amount</th>
+                        <th>Driver</th>
                         <th>Status</th>
                         <th>Actions</th>
                     </tr>
@@ -126,6 +127,9 @@ try {
                         <td>
                             <div class="fw-bold text-success">₱<?php echo number_format($booking['total_price'], 2); ?></div>
                             <small class="text-muted">₱<?php echo number_format($booking['price_per_day'], 2); ?>/day</small>
+                        </td>
+                        <td>
+                            <?php echo $booking['with_driver'] ? '<span class="badge bg-info">With Driver</span>' : '<span class="badge bg-secondary">No Driver</span>'; ?>
                         </td>
                         <td>
                             <span class="badge 

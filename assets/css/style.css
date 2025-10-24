@@ -23,6 +23,10 @@ body {
     background: white !important;
 }
 
+.navbar-nav .nav-link {
+    color: var(--dark) !important;
+}
+
 .card {
     border: none;
     border-radius: 12px;
