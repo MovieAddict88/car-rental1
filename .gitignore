@@ -1,0 +1,4 @@
+/libraries/stripe/vendor/
+/libraries/paymongo/vendor/
+*.phar
+*.log
