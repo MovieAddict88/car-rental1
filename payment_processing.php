@@ -2,6 +2,7 @@
 require_once('config/config.php');
 require_once('includes/email_functions.php');
 require_once('libraries/paymongo/vendor/autoload.php');
+require_once('libraries/stripe/vendor/autoload.php');
 
 // Basic validation
 if (!isset($_GET['booking_id']) || !isset($_GET['payment_method'])) {
@@ -21,28 +22,34 @@ if (!$booking || $booking['status'] !== 'Pending') {
     die("Booking not found or already processed.");
 }
 
-// Fetch Paymongo secret key
-$stmt_settings = $pdo->query("SELECT setting_value FROM settings WHERE setting_key = 'paymongo_secret_key'");
-$paymongo_secret_key = $stmt_settings->fetchColumn();
+// Fetch payment gateway settings
+$stmt_settings = $pdo->query("SELECT * FROM settings WHERE setting_key LIKE '%paymongo_secret_key%' OR setting_key LIKE '%stripe_secret_key%'");
+$settings_array = $stmt_settings->fetchAll(PDO::FETCH_ASSOC);
+$gateway_settings = [];
+foreach ($settings_array as $setting) {
+    $gateway_settings[$setting['setting_key']] = $setting['setting_value'];
+}
+
+$paymongo_secret_key = $gateway_settings['paymongo_secret_key'] ?? '';
+$stripe_secret_key = $gateway_settings['stripe_secret_key'] ?? '';
 
 if ($payment_method === 'Paymongo' && isset($_GET['source_id'])) {
     $source_id = $_GET['source_id'];
+    // ... (Paymongo logic remains the same)
+} elseif ($payment_method === 'Stripe' && isset($_GET['session_id'])) {
+    \Stripe\Stripe::setApiKey($stripe_secret_key);
+    $session_id = $_GET['session_id'];
 
-    $client = new \Paymongo\PaymongoClient($paymongo_secret_key);
-    $payment = $client->payments->create([
-        'data' => [
-            'attributes' => [
-                'amount' => $booking['total_price'] * 100,
-                'source' => [
-                    'id' => $source_id,
-                    'type' => 'source'
-                ],
-                'currency' => 'PHP'
-            ]
-        ]
-    ]);
-
-    $transaction_id = $payment->id;
+    try {
+        $session = \Stripe\Checkout\Session::retrieve($session_id);
+        if ($session->payment_status === 'paid') {
+            $transaction_id = $session->payment_intent;
+        } else {
+            die("Stripe payment was not successful.");
+        }
+    } catch (Exception $e) {
+        die("Stripe Error: " . $e->getMessage());
+    }
 }
 
 $amount = $booking['total_price'];

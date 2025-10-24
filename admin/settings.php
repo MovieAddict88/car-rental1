@@ -90,6 +90,10 @@ echo $message;
                     <input type="text" class="form-control" id="paypal_client_id" name="paypal_client_id" value="<?php echo htmlspecialchars($settings['paypal_client_id'] ?? ''); ?>">
                 </div>
                 <div class="mb-3">
+                    <label for="stripe_publishable_key" class="form-label">Stripe Publishable Key</label>
+                    <input type="text" class="form-control" id="stripe_publishable_key" name="stripe_publishable_key" value="<?php echo htmlspecialchars($settings['stripe_publishable_key'] ?? ''); ?>">
+                </div>
+                <div class="mb-3">
                     <label for="stripe_secret_key" class="form-label">Stripe Secret Key</label>
                     <input type="text" class="form-control" id="stripe_secret_key" name="stripe_secret_key" value="<?php echo htmlspecialchars($settings['stripe_secret_key'] ?? ''); ?>">
                 </div>

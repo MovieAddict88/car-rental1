@@ -58,8 +58,35 @@ $num_days = $interval->days;
                 </div>
             </div>
             <div class="card-footer text-end">
-                <a href="../payment_gateway.php?booking_id=<?php echo $booking['id']; ?>" class="btn btn-success btn-lg">Proceed to Payment</a>
+                <button type="button" class="btn btn-success btn-lg" data-bs-toggle="modal" data-bs-target="#paymentModal">
+                    Proceed to Payment
+                </button>
                 <a href="../public/cars.php" class="btn btn-secondary">Cancel</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Payment Modal -->
+<div class="modal fade" id="paymentModal" tabindex="-1" aria-labelledby="paymentModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="paymentModalLabel">Select Payment Method</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="list-group">
+                    <a href="../payment_gateway.php?booking_id=<?php echo $booking['id']; ?>&method=paypal" class="list-group-item list-group-item-action">
+                        PayPal
+                    </a>
+                    <a href="../payment_gateway.php?booking_id=<?php echo $booking['id']; ?>&method=paymongo" class="list-group-item list-group-item-action">
+                        Paymongo
+                    </a>
+                    <a href="../payment_gateway.php?booking_id=<?php echo $booking['id']; ?>&method=stripe" class="list-group-item list-group-item-action">
+                        Stripe
+                    </a>
+                </div>
             </div>
         </div>
     </div>
