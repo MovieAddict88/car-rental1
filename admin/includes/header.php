@@ -80,7 +80,7 @@ if (!isset($_SESSION['csrf_token'])) {
                             <div class="user-avatar bg-primary rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 35px; height: 35px;">
                                 <i class="fas fa-user text-white"></i>
                             </div>
-                            <div>
+                            <div class="admin-header-text">
                                 <div class="fw-bold"><?php echo htmlspecialchars($_SESSION['user_name']); ?></div>
                                 <small class="text-muted">Administrator</small>
                             </div>
