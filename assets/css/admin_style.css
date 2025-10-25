@@ -625,3 +625,7 @@ body {
 .status-suspended { background: var(--danger); }
 .status-available { background: var(--success); }
 .status-rented { background: var(--danger); }
+
+.admin-header-text {
+  line-height: 1.2;
+}
