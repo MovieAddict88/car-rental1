@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->beginTransaction();
 
             // Insert into payments table
-            $stmt = $pdo->prepare("INSERT INTO payments (booking_id, user_id, payment_method, amount, status, sender_name, sender_number, reference_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+            $stmt = $pdo->prepare("INSERT INTO payments (booking_id, user_id, method, amount, status, sender_name, sender_number, transaction_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
             $stmt->execute([$booking_id, $user_id, $payment_method, $amount, 'Pending', $sender_name, $sender_number, $reference_number]);
             $payment_id = $pdo->lastInsertId();
 
