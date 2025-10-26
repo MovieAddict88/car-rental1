@@ -31,6 +31,7 @@ $payments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         <th>Sender Details</th>
                         <th>Status</th>
                         <th>Date</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -62,6 +63,12 @@ $payments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             </span>
                         </td>
                         <td><?php echo htmlspecialchars($payment['payment_date']); ?></td>
+                        <td>
+                            <?php if ($payment['status'] === 'Pending'): ?>
+                                <a href="update_payment_status.php?action=approve&id=<?php echo $payment['id']; ?>&booking_id=<?php echo $payment['booking_id']; ?>" class="btn btn-success btn-sm">Approve</a>
+                                <a href="update_payment_status.php?action=reject&id=<?php echo $payment['id']; ?>&booking_id=<?php echo $payment['booking_id']; ?>" class="btn btn-danger btn-sm">Reject</a>
+                            <?php endif; ?>
+                        </td>
                     </tr>
                     <?php endforeach; ?>
                 </tbody>

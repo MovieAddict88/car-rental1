@@ -36,6 +36,7 @@ CREATE TABLE `bookings` (
   `total_price` decimal(10,2) NOT NULL,
   `with_driver` tinyint(1) NOT NULL DEFAULT 0,
   `status` enum('Pending','Confirmed','Cancelled','Completed') NOT NULL DEFAULT 'Pending',
+  `payment_status` enum('Pending','Paid','Failed') NOT NULL DEFAULT 'Pending',
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
